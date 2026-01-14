@@ -1,0 +1,132 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password  String
+  role      Role     @default(RESPONDER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("users")
+}
+
+enum Role {
+  ADMIN
+  COORDINATOR
+  RESPONDER
+  VOLUNTEER
+  MEDICAL
+}
+
+model Disaster {
+  id        Int      @id @default(autoincrement())
+  name      String
+  type      DisasterType
+  severity  Severity
+  latitude  Float
+  longitude Float
+  status    Status   @default(ACTIVE)
+  alerts    Alert[]
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("disasters")
+}
+
+enum DisasterType {
+  HURRICANE
+  EARTHQUAKE
+  WILDFIRE
+  FLOOD
+  TORNADO
+  TSUNAMI
+}
+
+enum Severity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum Status {
+  ACTIVE
+  CONTAINED
+  RESOLVED
+}
+
+model Alert {
+  id        Int      @id @default(autoincrement())
+  type      AlertType
+  message   String
+  disaster  Disaster @relation(fields: [disasterId], references: [id])
+  disasterId Int
+  createdAt DateTime @default(now())
+
+  @@map("alerts")
+}
+
+enum AlertType {
+  WARNING
+  ALERT
+  UPDATE
+  ALL_CLEAR
+}
+
+model Resource {
+  id          Int      @id @default(autoincrement())
+  category    String
+  name        String
+  quantity    Int
+  location    String
+  status      ResourceStatus
+  lastUpdated DateTime @default(now())
+
+  @@map("resources")
+}
+
+enum ResourceStatus {
+  ADEQUATE
+  LOW
+  CRITICAL
+}
+
+model Volunteer {
+  id           Int       @id @default(autoincrement())
+  name         String
+  email        String    @unique
+  phone        String?
+  skills       String[]
+  availability Availability
+  status       VolunteerStatus @default(AVAILABLE)
+  createdAt    DateTime  @default(now())
+
+  @@map("volunteers")
+}
+
+enum Availability {
+  FULL_TIME
+  PART_TIME
+  ON_CALL
+}
+
+enum VolunteerStatus {
+  AVAILABLE
+  ASSIGNED
+  UNAVAILABLE
+}
